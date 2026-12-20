@@ -61,4 +61,4 @@ Candidates are usually `<img>`, but any element works: a click anywhere inside o
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MITNC-1.0. See [LICENSE](LICENSE).
