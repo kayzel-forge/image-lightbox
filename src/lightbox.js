@@ -72,7 +72,6 @@
     });
     root.addEventListener("wheel", onWheel, { passive: false });
     root.addEventListener("mousedown", onMouseDown);
-    document.body.appendChild(root);
     big = root.querySelector(".gil-image");
     big.addEventListener("load", fit);
     return root;
@@ -179,6 +178,8 @@
       index = 0;
     }
     overlay ??= buildOverlay();
+    // In the page only while open: a soft navigation can replace <body> and take it along.
+    document.body.append(overlay);
     savedOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     overlay.classList.add("gil-open-state");
@@ -190,6 +191,7 @@
     overlay.classList.remove("gil-open-state", "gil-zoomed", "gil-zoomable");
     big.removeAttribute("src");
     big.removeAttribute("style");
+    overlay.remove();
     document.documentElement.style.overflow = savedOverflow;
   }
 
