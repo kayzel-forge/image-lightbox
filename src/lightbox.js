@@ -219,7 +219,8 @@
   window.addEventListener(
     "keydown",
     (e) => {
-      if (!isOpen()) return;
+      // Alt+Left is the browser's Back, and other combinations are not ours either.
+      if (!isOpen() || e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && e.key !== "Tab")) return;
       if (e.key === "Escape") close();
       else if (e.key === "ArrowLeft") step(-1);
       else if (e.key === "ArrowRight") step(1);
