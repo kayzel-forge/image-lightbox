@@ -148,3 +148,20 @@ test("closing after replacement preserves a single overflow axis and its priorit
   });
   expect(result).toEqual(["", "scroll", "important"]);
 }, 20_000);
+
+test("removing the backdrop from the same body unlocks scrolling and releases the keyboard", async () => {
+  await tab.evaluate(() => {
+    window.addEventListener("keydown", (e) => (document.body.dataset.keys += e.key));
+  });
+  for (const clearBody of [false, true]) {
+    await open("wide");
+    await tab.evaluate((clear) => {
+      document.body.dataset.keys = "";
+      if (clear) document.body.innerHTML = "";
+      else document.querySelector(".gil-backdrop")!.remove();
+    }, clearBody);
+    expect(await state()).toMatchObject({ open: false, locked: false, backdrops: 0 });
+    for (const key of ["ArrowLeft", "ArrowRight", "Escape", "Tab"] as const) await tab.keyboard.press(key);
+    expect(await tab.evaluate(() => document.body.dataset.keys)).toBe("ArrowLeftArrowRightEscapeTab");
+  }
+}, 20_000);

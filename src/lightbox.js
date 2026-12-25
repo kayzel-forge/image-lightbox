@@ -188,6 +188,7 @@
     // In the page only while open: a soft navigation can replace <body> and take it along.
     document.body.append(overlay);
     bodyWatcher.observe(document.documentElement, { childList: true });
+    bodyWatcher.observe(document.body, { childList: true });
     const style = document.documentElement.style;
     savedOverflow = ["overflow-x", "overflow-y"].map((axis) => [axis, style.getPropertyValue(axis), style.getPropertyPriority(axis)]);
     style.overflow = "hidden";
