@@ -37,6 +37,15 @@ bun scripts/build.ts
 
 This writes `dist/extension/` (the unpacked extension) and `dist/image-lightbox.xpi`. To update an installed copy, install the newer `.xpi` over the old one.
 
+## Test
+
+```sh
+bun install
+bun run test
+```
+
+This builds the extension and runs it in headless Firefox on small stand-in pages, without reaching the real sites. Set `FIREFOX` to use a binary other than `/usr/bin/firefox`.
+
 ## Release
 
 Bump `version` in `src/manifest.json` and push to `main`. The `Release` workflow builds the `.xpi` and publishes it as release `v<version>`. It skips versions that already have a release.

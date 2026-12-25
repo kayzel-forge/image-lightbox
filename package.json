@@ -1,0 +1,12 @@
+{
+  "name": "image-lightbox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "test": "bun scripts/build.ts && bun test tests"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}
