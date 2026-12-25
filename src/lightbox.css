@@ -14,6 +14,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   user-select: none;
+  outline: none;
 }
 
 .gil-backdrop.gil-open-state {
@@ -104,6 +105,11 @@ a.gil-pill {
 a.gil-pill:hover,
 .gil-btn:hover {
   background: var(--gil-chip-hover);
+}
+
+.gil-backdrop :focus-visible {
+  outline: 2px solid var(--gil-fg);
+  outline-offset: 2px;
 }
 
 /* Same inset and width as the close button, so the right column lines up. */

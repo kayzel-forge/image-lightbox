@@ -26,6 +26,7 @@
   let gallery = [];
   let index = 0;
   let savedOverflow = "";
+  let savedFocus = null;
   let scale = 1;
   let fitScale = 1;
   let drag = null;
@@ -44,6 +45,7 @@
   function buildOverlay() {
     const root = document.createElement("div");
     root.className = "gil-backdrop";
+    root.tabIndex = -1;
     root.setAttribute("role", "dialog");
     root.setAttribute("aria-modal", "true");
     root.setAttribute("aria-label", "Image preview");
@@ -183,6 +185,8 @@
     savedOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     overlay.classList.add("gil-open-state");
+    savedFocus = document.activeElement;
+    overlay.focus({ preventScroll: true });
     show();
   }
 
@@ -192,7 +196,18 @@
     big.removeAttribute("src");
     big.removeAttribute("style");
     overlay.remove();
+    // No focus ring: the image was opened with the mouse.
+    savedFocus?.focus({ preventScroll: true, focusVisible: false });
+    savedFocus = null;
     document.documentElement.style.overflow = savedOverflow;
+  }
+
+  // Keep Tab on the overlay's own controls while it covers the page.
+  function moveFocus(delta) {
+    const controls = [...overlay.querySelectorAll("a, button")].filter((el) => el.getClientRects().length > 0);
+    const at = controls.indexOf(document.activeElement);
+    const next = at < 0 ? (delta > 0 ? 0 : controls.length - 1) : (at + delta + controls.length) % controls.length;
+    controls[next].focus({ focusVisible: true });
   }
 
   function step(delta) {
@@ -224,6 +239,7 @@
       if (e.key === "Escape") close();
       else if (e.key === "ArrowLeft") step(-1);
       else if (e.key === "ArrowRight") step(1);
+      else if (e.key === "Tab") moveFocus(e.shiftKey ? -1 : 1);
       else return;
       e.preventDefault();
       e.stopImmediatePropagation();
