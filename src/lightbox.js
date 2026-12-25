@@ -126,7 +126,7 @@
 
   function onWheel(e) {
     e.preventDefault();
-    if (!big.naturalWidth) return;
+    if (!big.naturalWidth || !e.deltaY) return;
     zoomAt(scale * (e.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP), e.clientX, e.clientY);
   }
 
