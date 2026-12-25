@@ -21,7 +21,7 @@ let tab: Page;
 beforeAll(async () => {
   browser = await puppeteer.launch({ browser: "firefox", executablePath: process.env.FIREFOX ?? "/usr/bin/firefox", headless: true });
   await browser.installExtension(resolve(process.env.LIGHTBOX_EXT ?? "dist/extension"));
-  tab = await browser.newPage();
+  tab = (await browser.pages())[0] ?? await browser.newPage();
   await tab.setViewport({ width: 1200, height: 800 });
   await tab.setCacheEnabled(false);
   await tab.setRequestInterception(true);
@@ -112,4 +112,39 @@ test("sideways wheel movement does not zoom out", async () => {
   await tab.mouse.wheel({ deltaX: 120 });
   await Bun.sleep(150);
   expect((await state()).size).toEqual(zoomed);
+}, 20_000);
+
+test("replacing the body while open restores the page's overflow before and after reopening", async () => {
+  await tab.evaluate(() => (document.documentElement.style.overflow = "auto"));
+  const overflow = () => tab.evaluate(() => document.documentElement.style.overflow);
+  for (const immediate of [false, true]) {
+    await open("wide");
+    await tab.evaluate(({ body, immediate }) => {
+      const next = document.createElement("body");
+      next.innerHTML = body;
+      document.body.replaceWith(next);
+      if (immediate) next.querySelector("img")!.click();
+    }, { body, immediate });
+    if (!immediate) {
+      expect(await overflow()).toBe("auto");
+      await open("wide");
+    }
+    expect((await state()).open).toBe(true);
+    await tab.keyboard.press("Escape");
+    expect(await overflow()).toBe("auto");
+  }
+}, 20_000);
+
+test("closing after replacement preserves a single overflow axis and its priority", async () => {
+  await tab.evaluate(() => document.documentElement.style.setProperty("overflow-y", "scroll", "important"));
+  await open("wide");
+  await tab.evaluate(() => {
+    document.body.replaceWith(document.createElement("body"));
+    window.dispatchEvent(new Event("popstate"));
+  });
+  const result = await tab.evaluate(() => {
+    const style = document.documentElement.style;
+    return [style.overflowX, style.overflowY, style.getPropertyPriority("overflow-y")];
+  });
+  expect(result).toEqual(["", "scroll", "important"]);
 }, 20_000);

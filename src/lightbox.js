@@ -25,7 +25,7 @@
   let big = null;
   let gallery = [];
   let index = 0;
-  let savedOverflow = "";
+  let savedOverflow = [];
   let savedFocus = null;
   let scale = 1;
   let fitScale = 1;
@@ -172,7 +172,12 @@
     overlay.classList.toggle("gil-single", gallery.length < 2);
   }
 
+  const bodyWatcher = new MutationObserver(() => {
+    if (!overlay.isConnected) close();
+  });
+
   function open(img) {
+    if (isOpen()) close();
     gallery = collectGallery();
     index = gallery.indexOf(img);
     if (index < 0) {
@@ -182,8 +187,10 @@
     overlay ??= buildOverlay();
     // In the page only while open: a soft navigation can replace <body> and take it along.
     document.body.append(overlay);
-    savedOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
+    bodyWatcher.observe(document.documentElement, { childList: true });
+    const style = document.documentElement.style;
+    savedOverflow = ["overflow-x", "overflow-y"].map((axis) => [axis, style.getPropertyValue(axis), style.getPropertyPriority(axis)]);
+    style.overflow = "hidden";
     overlay.classList.add("gil-open-state");
     savedFocus = document.activeElement;
     overlay.focus({ preventScroll: true });
@@ -192,14 +199,15 @@
 
   function close() {
     if (!isOpen()) return;
+    bodyWatcher.disconnect();
     overlay.classList.remove("gil-open-state", "gil-zoomed", "gil-zoomable");
     big.removeAttribute("src");
     big.removeAttribute("style");
     overlay.remove();
+    for (const [axis, value, priority] of savedOverflow) document.documentElement.style.setProperty(axis, value, priority);
     // No focus ring: the image was opened with the mouse.
     savedFocus?.focus({ preventScroll: true, focusVisible: false });
     savedFocus = null;
-    document.documentElement.style.overflow = savedOverflow;
   }
 
   // Keep Tab on the overlay's own controls while it covers the page.

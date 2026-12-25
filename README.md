@@ -46,6 +46,12 @@ bun run test
 
 This builds the extension and runs it in headless Firefox on small stand-in pages, without reaching the real sites. Set `FIREFOX` to use a binary other than `/usr/bin/firefox`.
 
+On Linux the build also needs `bsdtar`. If `/usr/bin/firefox` is missing, point `FIREFOX` at an existing Playwright Firefox binary. Replace `<revision>` with the cached revision.
+
+```sh
+FIREFOX="$HOME/.cache/ms-playwright/firefox-<revision>/firefox/firefox" bun run test
+```
+
 ## Release
 
 Bump `version` in `src/manifest.json` and push to `main`. The `Release` workflow builds the `.xpi` and publishes it as release `v<version>`. It skips versions that already have a release.
